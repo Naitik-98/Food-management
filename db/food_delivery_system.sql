@@ -58,6 +58,7 @@ CREATE TABLE menus (
   name VARCHAR(255),
   description TEXT,
   price DECIMAL(10,2),
+  image_path VARCHAR(255),
   FOREIGN KEY (restaurant_owner_id) REFERENCES restaurant_owners(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -106,4 +107,21 @@ CREATE TABLE promotional_offers (
   FOREIGN KEY (restaurant_owner_id) REFERENCES restaurant_owners(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+/* =======================
+   TABLE: customers
+   ======================= */
+CREATE TABLE customers (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(50) NOT NULL UNIQUE,
+  password VARCHAR(255) NOT NULL,
+  email VARCHAR(100) NOT NULL,
+  address TEXT NOT NULL,
+  contact VARCHAR(20) NOT NULL,
+  securityQuestion VARCHAR(255) NOT NULL,
+  securityAnswer VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+
 COMMIT;
+

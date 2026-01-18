@@ -39,7 +39,7 @@ include '../includes/header.php';
             <div class="auth-footer">
                 <button type="submit" name="submit" class="btn btn-primary btn-block">Sign In</button>
                 <div style="margin-top: 1.5rem;">
-                    <a href="signup.php">Create New Account</a><br>
+                    <a href="register_selection.php">Create New Account</a><br>
                     <a href="forgot_password.php" style="font-size: 0.8rem; color: var(--text-muted);">Forgotten
                         password?</a>
                 </div>

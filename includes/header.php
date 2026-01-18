@@ -29,7 +29,7 @@ include_once __DIR__ . '/db_connect.php';
                 <ul class="nav-links">
                     <?php if ($role === 'customer'): ?>
                         <li><a href="../customer/customer_home.php">Home</a></li>
-                        <!-- <li><a href="../customer/my_orders.php">My Orders</a></li> -->
+                        <li><a href="../customer/my_orders.php">My Orders</a></li>
                         <li><a href="../profile/profile.php">Profile</a></li>
                     <?php else: ?>
                         <li><a href="../dashboard/welcome.php">Dashboard</a></li>

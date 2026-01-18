@@ -12,6 +12,13 @@ if (!isset($_SESSION['user_id'])) {
 
 // Fetch user data from database
 $user_id = $_SESSION['user_id'];
+$role = $_SESSION['role'] ?? 'owner';
+
+if ($role === 'customer') {
+    header('Location: ../customer/customer_home.php');
+    exit;
+}
+
 $query = "SELECT * FROM restaurant_owners WHERE id = '$user_id'";
 $result = mysqli_query($conn, $query);
 
@@ -75,7 +82,7 @@ $user = mysqli_fetch_assoc($result);
     <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1rem;">
         <a href="../profile/profile.php" class="btn" style="background: #ecf0f1; border: 1px solid #bdc3c7;">Update
             Profile</a>
-        <a href="../discount.php" class="btn" style="background: #e67e22; color: white;">Launch Offer</a>
+        <a href="restaurant_codes.php" class="btn" style="background: #e67e22; color: white;">Launch Offer</a>
         <a href="../orders/payment.php" class="btn" style="background: #34495e; color: white;">Payment History</a>
         <a href="../auth/update_password.php" class="btn" style="background: #95a5a6; color: white;">Change Password</a>
     </div>

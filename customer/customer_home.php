@@ -7,13 +7,16 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'customer') {
 
 $page_title = "Delicious Food Menu";
 include '../includes/header.php';
-include '../includes/db_connect.php';
+
 
 // Fetch all menus with restaurant details
 $query = "SELECT m.*, r.restaurant_name, r.address FROM menus m 
           JOIN restaurant_owners r ON m.restaurant_owner_id = r.id 
           ORDER BY m.id DESC";
 $result = mysqli_query($conn, $query);
+if (!$result) {
+    die("Query Failed during diagnosis: " . mysqli_error($conn)); // Debugging aid
+}
 ?>
 
 <div class="container">
@@ -29,8 +32,10 @@ $result = mysqli_query($conn, $query);
                     <!-- Placeholder Image (Generated or Static) -->
                     <div
                         style="height: 200px; background-color: #eee; display: flex; align-items: center; justify-content: center; overflow: hidden;">
-                        <img src="https://source.unsplash.com/400x300/?food,<?php echo urlencode($row['name']); ?>"
-                            alt="<?php echo htmlspecialchars($row['name']); ?>"
+                        <?php
+                        $imgSrc = !empty($row['image_path']) ? '../' . $row['image_path'] : "https://source.unsplash.com/400x300/?food," . urlencode($row['name']);
+                        ?>
+                        <img src="<?php echo htmlspecialchars($imgSrc); ?>" alt="<?php echo htmlspecialchars($row['name']); ?>"
                             style="width: 100%; height: 100%; object-fit: cover;"
                             onerror="this.src='https://placehold.co/400x300?text=Delicious+Food'">
                     </div>

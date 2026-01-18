@@ -15,7 +15,7 @@ include '../includes/header.php';
             <p class="text-muted">Enter the details of the dish you want to add.</p>
         </div>
 
-        <form action="process_add_menu.php" method="post" novalidate>
+        <form action="process_add_menu.php" method="post" enctype="multipart/form-data" novalidate>
             <div class="form-group">
                 <label for="name">Item Name</label>
                 <input type="text" name="name" id="name" placeholder="e.g. Grilled Chicken Salad"
@@ -38,6 +38,13 @@ include '../includes/header.php';
                     value="<?php echo isset($_SESSION['input']['price']) ? htmlspecialchars($_SESSION['input']['price']) : ''; ?>">
                 <?php if (isset($_SESSION['errors']['price']))
                     echo "<span class='error-msg'>{$_SESSION['errors']['price']}</span>"; ?>
+            </div>
+
+            <div class="form-group">
+                <label for="image">Menu Image</label>
+                <input type="file" name="image" id="image" accept="image/*">
+                <?php if (isset($_SESSION['errors']['image']))
+                    echo "<span class='error-msg'>{$_SESSION['errors']['image']}</span>"; ?>
             </div>
 
             <div style="margin-top: 2rem; display: flex; gap: 1rem;">

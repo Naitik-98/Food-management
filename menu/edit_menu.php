@@ -44,7 +44,7 @@ include '../includes/header.php';
             <p class="text-muted">Update the details of your menu item.</p>
         </div>
 
-        <form action="process_edit_menu.php" method="post" novalidate>
+        <form action="process_edit_menu.php" method="post" enctype="multipart/form-data" novalidate>
             <input type="hidden" name="id" value="<?php echo $id; ?>">
 
             <div class="form-group">
@@ -69,6 +69,21 @@ include '../includes/header.php';
                     value="<?php echo htmlspecialchars($current_price); ?>">
                 <?php if (isset($_SESSION['errors']['price']))
                     echo "<span class='error-msg'>{$_SESSION['errors']['price']}</span>"; ?>
+            </div>
+
+            <div class="form-group">
+                <label for="image">Menu Image</label>
+                <?php if (!empty($menu_item['image_path'])): ?>
+                    <div style="margin-bottom: 0.5rem;">
+                        <img src="../<?php echo htmlspecialchars($menu_item['image_path']); ?>" alt="Current Image"
+                            style="max-width: 100px; max-height: 100px; border-radius: 4px; border: 1px solid #ddd;">
+                        <p style="font-size: 0.8rem; color: var(--text-muted);">Current Image</p>
+                    </div>
+                <?php endif; ?>
+                <input type="file" name="image" id="image" accept="image/*">
+                <small class="text-muted">Leave empty to keep current image.</small>
+                <?php if (isset($_SESSION['errors']['image']))
+                    echo "<span class='error-msg'>{$_SESSION['errors']['image']}</span>"; ?>
             </div>
 
             <div style="margin-top: 2rem; display: flex; gap: 1rem;">

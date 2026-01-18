@@ -12,7 +12,15 @@ if (!isset($_SESSION['user_id'])) {
 
 // Fetch user data from database
 $user_id = $_SESSION['user_id'];
-$query = "SELECT * FROM restaurant_owners WHERE id = '$user_id'";
+$user_id = $_SESSION['user_id'];
+$role = $_SESSION['role'] ?? 'owner'; // Default to owner if not set, but it should be
+
+if ($role === 'customer') {
+    $query = "SELECT * FROM customers WHERE id = '$user_id'";
+} else {
+    $query = "SELECT * FROM restaurant_owners WHERE id = '$user_id'";
+}
+
 $result = mysqli_query($conn, $query);
 
 if (!$result) {
@@ -37,7 +45,14 @@ $user = mysqli_fetch_assoc($result);
                         style="width: 100px; height: 100px; background: var(--bg-color); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; border: 2px solid var(--primary-color);">
                         <i class="fas fa-store fa-3x" style="color: var(--primary-color);"></i>
                     </div>
-                    <h3 style="color: var(--primary-dark);"><?php echo htmlspecialchars($user['restaurant_name']); ?>
+                    <h3 style="color: var(--primary-dark);">
+                        <?php 
+                        if (isset($user['restaurant_name'])) {
+                            echo htmlspecialchars($user['restaurant_name']); 
+                        } else {
+                            echo htmlspecialchars($user['username']);
+                        }
+                        ?>
                     </h3>
                     <p class="text-muted">ID: #<?php echo $user['id']; ?></p>
                 </div>
