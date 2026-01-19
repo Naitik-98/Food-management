@@ -14,7 +14,13 @@ if ($menu_id === 0) {
 }
 
 // Fetch menu details
-$query = "SELECT m.*, r.restaurant_name FROM menus m 
+// Fetch menu details with Discount
+$query = "SELECT m.*, r.restaurant_name, 
+          (SELECT MAX(discount_percent) FROM promotional_offers po 
+           WHERE po.restaurant_owner_id = m.restaurant_owner_id 
+           AND po.active = 1 
+           AND CURDATE() BETWEEN po.start_date AND po.end_date) as discount_percent
+          FROM menus m 
           JOIN restaurant_owners r ON m.restaurant_owner_id = r.id 
           WHERE m.id = '$menu_id'";
 $result = mysqli_query($conn, $query);
@@ -24,6 +30,13 @@ if (!$menuItem) {
     echo "Menu item not found.";
     exit;
 }
+
+// Calculate Price
+$originalPrice = $menuItem['price'];
+$discount = $menuItem['discount_percent'];
+$hasDiscount = !empty($discount) && $discount > 0;
+$unitPrice = $hasDiscount ? $originalPrice - ($originalPrice * $discount / 100) : $originalPrice;
+
 
 // Fetch Customer Info to pre-fill
 $customerId = $_SESSION['user_id'];
@@ -37,7 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($quantity < 1)
         $quantity = 1;
 
-    $totalAmount = $menuItem['price'] * $quantity;
+    $totalAmount = $unitPrice * $quantity;
     $restaurantId = $menuItem['restaurant_owner_id'];
     $customerName = mysqli_real_escape_string($conn, $customer['username']); // Or use name if available
     $customerContact = mysqli_real_escape_string($conn, $_POST['contact']);
@@ -52,12 +65,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $orderId = mysqli_insert_id($conn);
 
         // Create Order Item
+        // Store the actual Unit Price at time of purchase
         $queryItem = "INSERT INTO order_items (order_id, menu_id, quantity, price) 
-                      VALUES ('$orderId', '$menu_id', '$quantity', '{$menuItem['price']}')";
+                      VALUES ('$orderId', '$menu_id', '$quantity', '$unitPrice')";
         mysqli_query($conn, $queryItem);
 
         $_SESSION['message'] = "Order placed successfully!";
-        header('Location: customer_home.php'); // Redirect to order list ideally
+        header('Location: my_orders.php'); // Redirect to my orders logic
         exit;
     } else {
         $error = "Failed to place order: " . mysqli_error($conn);
@@ -86,10 +100,26 @@ include '../includes/header.php';
                     <p><strong>Restaurant:</strong>
                         <?php echo htmlspecialchars($menuItem['restaurant_name']); ?>
                     </p>
-                    <p style="font-size: 1.25rem; font-weight: bold; color: var(--primary-color); margin-top: 1rem;">
-                        Price: $
-                        <?php echo number_format($menuItem['price'], 2); ?>
-                    </p>
+
+                    <?php if ($hasDiscount): ?>
+                        <div style="margin-top: 1rem;">
+                            <span
+                                style="display: block; font-size: 0.9rem; color: var(--text-muted); text-decoration: line-through;">
+                                $<?php echo number_format($originalPrice, 2); ?>
+                            </span>
+                            <span style="font-size: 1.25rem; font-weight: bold; color: var(--primary-color);">
+                                Price: $<?php echo number_format($unitPrice, 2); ?>
+                            </span>
+                            <span
+                                style="background: #e74c3c; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.8rem; margin-left: 0.5rem;">
+                                <?= number_format($discount) ?>% OFF
+                            </span>
+                        </div>
+                    <?php else: ?>
+                        <p style="font-size: 1.25rem; font-weight: bold; color: var(--primary-color); margin-top: 1rem;">
+                            Price: $<?php echo number_format($unitPrice, 2); ?>
+                        </p>
+                    <?php endif; ?>
                 </div>
             </div>
 
@@ -125,7 +155,7 @@ include '../includes/header.php';
                         <span style="display: block; font-size: 0.9rem; color: var(--text-muted);">Total Amount</span>
                         <strong style="font-size: 1.5rem; color: var(--primary-dark);" id="totalDisplay">
                             $
-                            <?php echo number_format($menuItem['price'], 2); ?>
+                            <?php echo number_format($unitPrice, 2); ?>
                         </strong>
                     </div>
 
@@ -141,7 +171,7 @@ include '../includes/header.php';
 
 <script>
     function updateTotal() {
-        const price = <?php echo $menuItem['price']; ?>;
+        const price = <?php echo $unitPrice; ?>;
         const qty = document.getElementById('quantity').value;
         const total = price * qty;
         document.getElementById('totalDisplay').innerText = '$' + total.toFixed(2);

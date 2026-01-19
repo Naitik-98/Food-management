@@ -24,29 +24,18 @@ CREATE TABLE restaurant_owners (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 /* =======================
-   TABLE: reviews
+   TABLE: customers
    ======================= */
-CREATE TABLE reviews (
+CREATE TABLE customers (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  restaurant_owner_id INT,
-  customer_name VARCHAR(255),
-  rating INT,
-  comment TEXT,
-  review_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (restaurant_owner_id) REFERENCES restaurant_owners(id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
-/* =======================
-   TABLE: feedback
-   ======================= */
-CREATE TABLE feedback (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  review_id INT,
-  restaurant_owner_id INT,
-  message TEXT,
-  feedback_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (review_id) REFERENCES reviews(id),
-  FOREIGN KEY (restaurant_owner_id) REFERENCES restaurant_owners(id)
+  username VARCHAR(50) NOT NULL UNIQUE,
+  password VARCHAR(255) NOT NULL,
+  email VARCHAR(100) NOT NULL,
+  address TEXT NOT NULL,
+  contact VARCHAR(20) NOT NULL,
+  securityQuestion VARCHAR(255) NOT NULL,
+  securityAnswer VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 /* =======================
@@ -80,6 +69,34 @@ CREATE TABLE orders (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 /* =======================
+   TABLE: reviews
+   ======================= */
+CREATE TABLE reviews (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  restaurant_owner_id INT,
+  order_id INT,
+  customer_name VARCHAR(255),
+  rating INT,
+  comment TEXT,
+  review_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (restaurant_owner_id) REFERENCES restaurant_owners(id),
+  FOREIGN KEY (order_id) REFERENCES orders(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+/* =======================
+   TABLE: feedback
+   ======================= */
+CREATE TABLE feedback (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  review_id INT,
+  restaurant_owner_id INT,
+  message TEXT,
+  feedback_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (review_id) REFERENCES reviews(id),
+  FOREIGN KEY (restaurant_owner_id) REFERENCES restaurant_owners(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+/* =======================
    TABLE: order_items
    ======================= */
 CREATE TABLE order_items (
@@ -104,24 +121,22 @@ CREATE TABLE promotional_offers (
   start_date DATE NOT NULL,
   end_date DATE NOT NULL,
   active TINYINT(1) DEFAULT 1,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (restaurant_owner_id) REFERENCES restaurant_owners(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 /* =======================
-   TABLE: customers
+   TABLE: withdrawals
    ======================= */
-CREATE TABLE customers (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  username VARCHAR(50) NOT NULL UNIQUE,
-  password VARCHAR(255) NOT NULL,
-  email VARCHAR(100) NOT NULL,
-  address TEXT NOT NULL,
-  contact VARCHAR(20) NOT NULL,
-  securityQuestion VARCHAR(255) NOT NULL,
-  securityAnswer VARCHAR(255) NOT NULL,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+CREATE TABLE withdrawals (
+    id INT(11) AUTO_INCREMENT PRIMARY KEY,
+    restaurant_owner_id INT(11) NOT NULL,
+    amount DECIMAL(10, 2) NOT NULL,
+    payment_method VARCHAR(50) NOT NULL,
+    status VARCHAR(20) DEFAULT 'Pending',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (restaurant_owner_id) REFERENCES restaurant_owners(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 
 COMMIT;
-

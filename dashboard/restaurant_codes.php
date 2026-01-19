@@ -13,12 +13,12 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'owner') {
 $restaurantOwnerId = $_SESSION['user_id'];
 $sql = "SELECT * FROM promotional_offers WHERE restaurant_owner_id = '$restaurantOwnerId' ORDER BY created_at DESC";
 
-// Checking if created_at exists, if not, fallback to id
-// This is a safety check but since we are repairing DB, it should exist.
+// Auto-fix: Check if created_at exists, if not, ADD IT
 $res_check = mysqli_query($conn, "SHOW COLUMNS FROM promotional_offers LIKE 'created_at'");
 if (mysqli_num_rows($res_check) == 0) {
-    $sql = "SELECT * FROM promotional_offers WHERE restaurant_owner_id = '$restaurantOwnerId' ORDER BY id DESC";
+    mysqli_query($conn, "ALTER TABLE promotional_offers ADD COLUMN created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP");
 }
+
 $result = mysqli_query($conn, $sql);
 ?>
 

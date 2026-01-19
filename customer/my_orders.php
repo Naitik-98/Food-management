@@ -42,6 +42,7 @@ if (!$result) {
                         <th style="text-align: left; padding: 1rem;">Date</th>
                         <th style="text-align: left; padding: 1rem;">Total</th>
                         <th style="text-align: center; padding: 1rem;">Status</th>
+                        <th style="text-align: right; padding: 1rem;">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -81,6 +82,26 @@ if (!$result) {
                                         style="background: <?php echo $status_color; ?>20; color: <?php echo $status_color; ?>; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.85rem; font-weight: 600;">
                                         <?php echo htmlspecialchars($row['status']); ?>
                                     </span>
+                                </td>
+                                <td style="padding: 1rem; text-align: right;">
+                                    <?php if ($row['status'] === 'Completed'):
+                                        // Check if reviewed
+                                        $orderId = $row['id'];
+                                        // Ensure order_id column exists before querying (graceful degradation if DB not updated yet manually)
+                                        // Ideally we assume DB is fixed, but let's be safe or just run query.
+                                        // NOTE: Since I am editing a loop, I shouldn't run SHOW COLUMNS here every time. 
+                                        // Assuming db_fix.php or sql was run.
+                                        $revCheck = mysqli_query($conn, "SELECT id FROM reviews WHERE order_id = '$orderId'");
+                                        $isReviewed = ($revCheck && mysqli_num_rows($revCheck) > 0);
+                                        ?>
+                                        <?php if ($isReviewed): ?>
+                                            <button class="btn btn-sm" disabled
+                                                style="background: #ccc; cursor: not-allowed; font-size: 0.8rem;">Reviewed</button>
+                                        <?php else: ?>
+                                            <a href="give_review.php?order_id=<?= $row['id'] ?>" class="btn btn-primary btn-sm"
+                                                style="font-size: 0.8rem;">Rate & Review</a>
+                                        <?php endif; ?>
+                                    <?php endif; ?>
                                 </td>
                             </tr>
                         <?php endwhile; ?>

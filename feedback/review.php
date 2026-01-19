@@ -41,6 +41,11 @@ $reviewResult = mysqli_stmt_get_result($stmt);
                             <span
                                 style="color: var(--text-muted); font-size: 0.8rem; margin-left: 0.5rem;">(<?php echo htmlspecialchars($review['rating']); ?>/10)</span>
                         </div>
+                        <?php if (isset($review['order_id']) && $review['order_id']): ?>
+                            <div style="font-size: 0.8rem; color: var(--primary-color); font-weight: 600;">
+                                <i class="fas fa-receipt"></i> Order #<?= $review['order_id'] ?>
+                            </div>
+                        <?php endif; ?>
                     </div>
                     <span class="text-muted"
                         style="font-size: 0.85rem;"><?= date('M d, Y', strtotime($review['review_date'])) ?></span>

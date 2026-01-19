@@ -9,8 +9,14 @@ $page_title = "Delicious Food Menu";
 include '../includes/header.php';
 
 
-// Fetch all menus with restaurant details
-$query = "SELECT m.*, r.restaurant_name, r.address FROM menus m 
+// Fetch all menus with restaurant details AND active discount
+// We subquery to find the best active discount for the restaurant
+$query = "SELECT m.*, r.restaurant_name, r.address,
+          (SELECT MAX(discount_percent) FROM promotional_offers po 
+           WHERE po.restaurant_owner_id = m.restaurant_owner_id 
+           AND po.active = 1 
+           AND CURDATE() BETWEEN po.start_date AND po.end_date) as discount_percent
+          FROM menus m 
           JOIN restaurant_owners r ON m.restaurant_owner_id = r.id 
           ORDER BY m.id DESC";
 $result = mysqli_query($conn, $query);
@@ -27,8 +33,21 @@ if (!$result) {
 
     <div class="dashboard-grid" style="grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));">
         <?php if (mysqli_num_rows($result) > 0): ?>
-            <?php while ($row = mysqli_fetch_assoc($result)): ?>
-                <div class="card" style="padding: 0; overflow: hidden; display: flex; flex-direction: column;">
+            <?php while ($row = mysqli_fetch_assoc($result)):
+                $originalPrice = $row['price'];
+                $discount = $row['discount_percent'];
+                $hasDiscount = !empty($discount) && $discount > 0;
+                $finalPrice = $hasDiscount ? $originalPrice - ($originalPrice * $discount / 100) : $originalPrice;
+                ?>
+                <div class="card"
+                    style="padding: 0; overflow: hidden; display: flex; flex-direction: column; position: relative;">
+                    <?php if ($hasDiscount): ?>
+                        <div
+                            style="position: absolute; top: 10px; right: 10px; background: #e74c3c; color: white; padding: 5px 10px; border-radius: 20px; font-weight: bold; font-size: 0.85rem; box-shadow: 0 2px 5px rgba(0,0,0,0.2); z-index: 10;">
+                            <?= htmlspecialchars(number_format($discount)) ?>% OFF
+                        </div>
+                    <?php endif; ?>
+
                     <!-- Placeholder Image (Generated or Static) -->
                     <div
                         style="height: 200px; background-color: #eee; display: flex; align-items: center; justify-content: center; overflow: hidden;">
@@ -46,11 +65,23 @@ if (!$result) {
                             <h3 style="margin: 0; font-size: 1.25rem;">
                                 <?php echo htmlspecialchars($row['name']); ?>
                             </h3>
-                            <span
-                                style="background: var(--primary-color); color: white; padding: 0.25rem 0.5rem; border-radius: 4px; font-weight: bold;">
-                                $
-                                <?php echo htmlspecialchars(number_format($row['price'], 2)); ?>
-                            </span>
+                            <div style="text-align: right;">
+                                <?php if ($hasDiscount): ?>
+                                    <span
+                                        style="display: block; font-size: 0.9rem; color: var(--text-muted); text-decoration: line-through;">
+                                        $<?php echo htmlspecialchars(number_format($originalPrice, 2)); ?>
+                                    </span>
+                                    <span
+                                        style="background: var(--primary-color); color: white; padding: 0.25rem 0.5rem; border-radius: 4px; font-weight: bold; display: inline-block;">
+                                        $<?php echo htmlspecialchars(number_format($finalPrice, 2)); ?>
+                                    </span>
+                                <?php else: ?>
+                                    <span
+                                        style="background: var(--primary-color); color: white; padding: 0.25rem 0.5rem; border-radius: 4px; font-weight: bold;">
+                                        $<?php echo htmlspecialchars(number_format($originalPrice, 2)); ?>
+                                    </span>
+                                <?php endif; ?>
+                            </div>
                         </div>
 
                         <p class="text-muted" style="margin-bottom: 1rem; font-size: 0.9rem; flex-grow: 1;">
